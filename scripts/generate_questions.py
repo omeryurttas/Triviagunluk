@@ -43,10 +43,10 @@ Soruların güncel, özgün ve daha önce sık sorulmamış olmasına dikkat et.
   {{
     "question": "Soru metni",
     "options": ["A şıkkı", "B şıkkı", "C şıkkı", "D şıkkı"],
-    "answer": 0
+    "correct": 0
   }}
 ]
-(Not: "answer" alanı doğru şıkkın 0 tabanlı indeksidir: 0=A, 1=B, 2=C, 3=D)
+(Not: "correct" alanı doğru şıkkın 0 tabanlı indeksidir: 0=A, 1=B, 2=C, 3=D)
 """
 
 response = client.models.generate_content(
@@ -68,8 +68,8 @@ docs = collection_ref.stream()
 for doc in docs:
     doc.reference.delete()
 
-# Yeni soruları kaydet
-doc_id = now.strftime("%YYYY-%mm-%dd")
+# Yeni soruları sabit "current" dokümanına kaydet
+doc_id = "current"
 collection_ref.document(doc_id).set({
     "questions": questions,
     "updated_at": firestore.SERVER_TIMESTAMP,
