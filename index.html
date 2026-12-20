@@ -105,7 +105,7 @@
                         <span>Günlük Bilgi Yarışması</span>
                     </div>
                     <h2 class="text-2xl font-bold text-slate-900">Günün Sorularına Hazır mısın?</h2>
-                    <p class="text-sm text-slate-600">Her gün yenilenen 5 soru. Hızlı cevapla, liderlik tablosunda yerini al.</p>
+                    <p class="text-sm text-slate-600">Her gün yenilenen 10 soru. Hızlı cevapla, liderlik tablosunda yerini al.</p>
                 </div>
 
                 <form id="form-nickname" class="space-y-4">
@@ -150,7 +150,7 @@
                 <!-- Top Info Bar -->
                 <div class="flex items-center justify-between">
                     <span id="question-counter" class="text-xs font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-3 py-1 rounded-full">
-                        Soru 1/5
+                        Soru 1/10
                     </span>
                     <div class="flex items-center gap-1.5 font-bold text-sm text-slate-700 bg-slate-100 px-3 py-1 rounded-full">
                         <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -238,7 +238,12 @@
             { question: "Güneş sistemindeki en büyük gezegen hangisidir?", options: ["Dünya", "Mars", "Jüpiter", "Satürn"], correct: 2 },
             { question: "Su deniz seviyesinde kaç derecede kaynar?", options: ["50°C", "80°C", "100°C", "120°C"], correct: 2 },
             { question: "Cumhuriyet kaç yılında ilan edilmiştir?", options: ["1920", "1921", "1922", "1923"], correct: 3 },
-            { question: "Eyfel Kulesi hangi ülkededir?", options: ["Almanya", "Fransa", "İtalya", "İngiltere"], correct: 1 }
+            { question: "Eyfel Kulesi hangi ülkededir?", options: ["Almanya", "Fransa", "İtalya", "İngiltere"], correct: 1 },
+            { question: "Mustafa Kemal Atatürk'ün nüfusa kayıtlı olduğu il hangisidir?", options: ["Ankara", "İstanbul", "Gaziantep", "Samsun"], correct: 2 },
+            { question: "Periyodik tabloda 'Fe' simgesi hangi elementi temsil eder?", options: ["Flor", "Fosfor", "Demir", "Fransiyum"], correct: 2 },
+            { question: "Dünyanın en derin okyanus çukuru hangisidir?", options: ["Mariana Çukuru", "Java Çukuru", "Tonga Çukuru", "Porto Riko Çukuru"], correct: 0 },
+            { question: "İstiklal Marşı'mızın bestecisi kimdir?", options: ["Mehmet Akif Ersoy", "Osman Zeki Üngör", "Cemal Reşit Rey", "Ahmed Adnan Saygun"], correct: 1 },
+            { question: "Hangi gezegen Güneş'e en yakın konumdadır?", options: ["Venüs", "Merkür", "Dünya", "Mars"], correct: 1 }
         ];
 
         function getPeriodKey() {
@@ -260,16 +265,8 @@
                     const snap = await getDoc(docRef);
                     if (snap.exists()) return snap.data().questions;
 
-                    const questionPool = [
-                        { question: "Mustafa Kemal Atatürk'ün nüfusa kayıtlı olduğu il hangisidir?", options: ["Ankara", "İstanbul", "Gaziantep", "Samsun"], correct: 2 },
-                        { question: "Periyodik tabloda 'Fe' simgesi hangi elementi temsil eder?", options: ["Flor", "Fosfor", "Demir", "Fransiyum"], correct: 2 },
-                        { question: "Dünyanın en derin okyanus çukuru hangisidir?", options: ["Mariana Çukuru", "Java Çukuru", "Tonga Çukuru", "Porto Riko Çukuru"], correct: 0 },
-                        { question: "İstiklal Marşı'mızın bestecisi kimdir?", options: ["Mehmet Akif Ersoy", "Osman Zeki Üngör", "Cemal Reşit Rey", "Ahmed Adnan Saygun"], correct: 1 },
-                        { question: "Hangi gezegen Güneş'e en yakın konumdadır?", options: ["Venüs", "Merkür", "Dünya", "Mars"], correct: 1 }
-                    ];
-
-                    await setDoc(docRef, { questions: questionPool, createdAt: serverTimestamp() });
-                    return questionPool;
+                    await setDoc(docRef, { questions: FALLBACK_QUESTIONS, createdAt: serverTimestamp() });
+                    return FALLBACK_QUESTIONS;
                 } catch (e) {
                     console.warn("Veritabanına ulaşılamadı, yerel sorular kullanılıyor.", e);
                     return FALLBACK_QUESTIONS;
