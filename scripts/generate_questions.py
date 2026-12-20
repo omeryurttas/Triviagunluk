@@ -69,7 +69,7 @@ for doc in docs:
     doc.reference.delete()
 
 # Yeni soruları kaydet
-doc_id = now.strftime("%Y-%m-%d_%H-%M")
+doc_id = now.strftime("%YYYY-%mm-%dd")
 collection_ref.document(doc_id).set({
     "questions": questions,
     "updated_at": firestore.SERVER_TIMESTAMP,
