@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia - Günlük Bilgi Yarışması</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --accent-primary: #4F46E5;
+            --accent-secondary: #0EA5E9;
+            --border-color: #E2E8F0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .view { display: none; }
+        .view.active { display: block; }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            transition: all 0.2s ease;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent-primary);
+            background: #EEF2FF;
+        }
+
+        .option-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Header -->
+    <header class="border-b border-slate-200 bg-white/50 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center text-white font-bold text-sm shadow-sm">T</span>
+                <span class="text-xl font-bold tracking-tight text-slate-900">TRIVIA</span>
+            </div>
+            
+            <button id="header-leaderboard" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L14 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+                <span>Sıralama</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-md w-full mx-auto px-4 py-6 flex flex-col justify-center">
+
+        <!-- VIEW 1: Nickname & Join -->
+        <section id="view-nickname" class="view active">
+            <div class="card p-6 sm:p-8 space-y-6">
+                <div class="space-y-2 text-center">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                        <span>Günlük Bilgi Yarışması</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">Günün Sorularına Hazır mısın?</h2>
+                    <p class="text-sm text-slate-600">Her gün yenilenen 5 soru. Hızlı cevapla, liderlik tablosunda yerini al.</p>
+                </div>
+
+                <form id="form-nickname" class="space-y-4">
+                    <div class="space-y-1.5">
+                        <label for="nickname-input" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">Nickname / Takma Ad</label>
+                        <input type="text" id="nickname-input" required maxlength="16" placeholder="Örn: ZihinAvcisi" 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none text-slate-900 font-medium transition-all">
+                    </div>
+
+                    <button type="submit" class="btn w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-base shadow-lg shadow-indigo-600/20">
+                        <span>Yarışmaya Başla</span>
+                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </button>
+                </form>
+
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span class="flex items-center gap-1">
+                        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        30 Saniye Hız Bonusu
+                    </span>
+                    <span>Her Gün 20:00 Yenilenir</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: Loading Questions -->
+        <section id="view-loading" class="view">
+            <div class="card p-8 text-center space-y-4">
+                <div class="relative w-16 h-16 mx-auto">
+                    <div class="absolute inset-0 rounded-full border-4 border-indigo-100 border-t-indigo-600 animate-spin"></div>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="font-bold text-slate-800 text-base">Günün Soruları Hazırlanıyor</h3>
+                    <p class="text-xs text-slate-500">Sistem senkronize ediliyor...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: Active Quiz -->
+        <section id="view-quiz" class="view">
+            <div class="card p-6 space-y-6">
+                <!-- Top Info Bar -->
+                <div class="flex items-center justify-between">
+                    <span id="question-counter" class="text-xs font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-3 py-1 rounded-full">
+                        Soru 1/5
+                    </span>
+                    <div class="flex items-center gap-1.5 font-bold text-sm text-slate-700 bg-slate-100 px-3 py-1 rounded-full">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span id="timer">30.0</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-400 w-full transition-all duration-300"></div>
+                </div>
+
+                <!-- Question Text -->
+                <div class="min-h-[100px] flex items-center">
+                    <h2 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                        —
+                    </h2>
+                </div>
+
+                <!-- Options List -->
+                <div id="options-container" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: Result & Leaderboard -->
+        <section id="view-result" class="view">
+            <div class="card p-6 space-y-6">
+                <div class="text-center space-y-1">
+                    <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full">
+                        Yarışma Tamamlandı
+                    </span>
+                    <h2 class="text-2xl font-bold text-slate-900 pt-2">Skor Tablosu</h2>
+                    <p class="text-sm text-slate-500">Senin Puanın: <strong id="user-score" class="text-slate-800">0</strong></p>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex rounded-xl bg-slate-100 p-1">
+                    <button id="tab-today" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-800 shadow-sm transition-all">Bugünün En İyileri</button>
+                    <button id="tab-all" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">Tüm Zamanlar</button>
+                </div>
+
+                <!-- Leaderboard List -->
+                <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                    <div id="leaderboard-list" class="space-y-2"></div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100">
+                    <button id="btn-replay" class="btn w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm">
+                        Yarın Tekrar Gel
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Global Firebase & Game Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, getDocs, setDoc, collection, query, orderBy, limit, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const manualFirebaseConfig = {
+            apiKey: "AIzaSyBFSRwqOIW53iVQIQXhj6gmhSoDPHW9d0M",
+            authDomain: "bilgi-yarismasi-a28e8.firebaseapp.com",
+            projectId: "bilgi-yarismasi-a28e8",
+            storageBucket: "bilgi-yarismasi-a28e8.firebasestorage.app",
+            messagingSenderId: "595169302508",
+            appId: "1:595169302508:web:8150260a28fca4bbe312c9"
+        };
+
+        let app, db, auth;
+        let currentUserId = null;
+
+        try {
+            app = initializeApp(manualFirebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+        } catch (e) {
+            console.error("Firebase başlatılamadı:", e);
+        }
+
+        const FALLBACK_QUESTIONS = [
+            { question: "Türkiye'nin başkenti neresidir?", options: ["İstanbul", "Ankara", "İzmir", "Bursa"], correct: 1 },
+            { question: "Güneş sistemindeki en büyük gezegen hangisidir?", options: ["Dünya", "Mars", "Jüpiter", "Satürn"], correct: 2 },
+            { question: "Su deniz seviyesinde kaç derecede kaynar?", options: ["50°C", "80°C", "100°C", "120°C"], correct: 2 },
+            { question: "Cumhuriyet kaç yılında ilan edilmiştir?", options: ["1920", "1921", "1922", "1923"], correct: 3 },
+            { question: "Eyfel Kulesi hangi ülkededir?", options: ["Almanya", "Fransa", "İtalya", "İngiltere"], correct: 1 }
+        ];
+
+        function getPeriodKey() {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const trTime = new Date(utc + (3600000 * 3));
+            if (trTime.getHours() < 20) trTime.setDate(trTime.getDate() - 1);
+            const yyyy = trTime.getFullYear();
+            const mm = String(trTime.getMonth() + 1).padStart(2, '0');
+            const dd = String(trTime.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        async function generateQuestionsForToday() {
+            if (db) {
+                try {
+                    const period = getPeriodKey();
+                    const docRef = doc(db, "daily_questions", period);
+                    const snap = await getDoc(docRef);
+                    if (snap.exists()) return snap.data().questions;
+
+                    const questionPool = [
+                        { question: "Mustafa Kemal Atatürk'ün nüfusa kayıtlı olduğu il hangisidir?", options: ["Ankara", "İstanbul", "Gaziantep", "Samsun"], correct: 2 },
+                        { question: "Periyodik tabloda 'Fe' simgesi hangi elementi temsil eder?", options: ["Flor", "Fosfor", "Demir", "Fransiyum"], correct: 2 },
+                        { question: "Dünyanın en derin okyanus çukuru hangisidir?", options: ["Mariana Çukuru", "Java Çukuru", "Tonga Çukuru", "Porto Riko Çukuru"], correct: 0 },
+                        { question: "İstiklal Marşı'mızın bestecisi kimdir?", options: ["Mehmet Akif Ersoy", "Osman Zeki Üngör", "Cemal Reşit Rey", "Ahmed Adnan Saygun"], correct: 1 },
+                        { question: "Hangi gezegen Güneş'e en yakın konumdadır?", options: ["Venüs", "Merkür", "Dünya", "Mars"], correct: 1 }
+                    ];
+
+                    await setDoc(docRef, { questions: questionPool, createdAt: serverTimestamp() });
+                    return questionPool;
+                } catch (e) {
+                    console.warn("Veritabanına ulaşılamadı, yerel sorular kullanılıyor.", e);
+                    return FALLBACK_QUESTIONS;
+                }
+            }
+            return FALLBACK_QUESTIONS;
+        }
+
+        async function authenticateUser() {
+            if (auth && !currentUserId) {
+                try {
+                    const userCredential = await signInAnonymously(auth);
+                    currentUserId = userCredential.user.uid;
+                } catch (e) {
+                    console.error("Giriş hatası:", e);
+                    currentUserId = "local_" + Math.random().toString(36).slice(2, 11);
+                }
+            } else if (!currentUserId) {
+                currentUserId = "local_" + Math.random().toString(36).slice(2, 11);
+            }
+        }
+
+        async function saveUserScore(nickname, totalScore) {
+            if (!db || !currentUserId) return;
+            try {
+                const period = getPeriodKey();
+                await setDoc(doc(db, period, currentUserId), {
+                    nickname,
+                    score: totalScore,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                const allTimeRef = doc(db, "all_time", currentUserId);
+                await runTransaction(db, async (transaction) => {
+                    const docu = await transaction.get(allTimeRef);
+                    if (!docu.exists() || docu.data().score < totalScore) {
+                        transaction.set(allTimeRef, {
+                            nickname,
+                            score: totalScore,
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+                    }
+                });
+            } catch (e) {
+                console.error("Skor kaydedilemedi:", e);
+            }
+        }
+
+        async function fetchLeaderboard(mode = 'today') {
+            const list = document.getElementById("leaderboard-list");
+            list.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">Yükleniyor...</div>';
+            if (!db) {
+                list.innerHTML = '<div class="text-center py-8 text-xs text-red-500">Veritabanına bağlanamadı.</div>';
+                return;
+            }
+            try {
+                const colName = mode === 'today' ? getPeriodKey() : "all_time";
+                const q = query(collection(db, colName), orderBy("score", "desc"), limit(10));
+                const querySnapshot = await getDocs(q);
+                list.innerHTML = '';
+
+                if (querySnapshot.empty) {
+                    list.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">Henüz kayıt yok. İlk sen ol!</div>';
+                    return;
+                }
+
+                let idx = 0;
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const rank = ++idx;
+                    const isUser = docSnap.id === currentUserId;
+                    const badgeClass = rank === 1 ? 'bg-amber-500 text-white' : rank === 2 ? 'bg-slate-400 text-white' : rank === 3 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600';
+
+                    const item = document.createElement("div");
+                    item.className = `flex items-center justify-between p-3 rounded-xl border ${isUser ? 'bg-indigo-50/50 border-indigo-200' : 'bg-white border-slate-100'}`;
+                    item.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-lg ${badgeClass} flex items-center justify-center font-bold text-xs">${rank}</span>
+                            <span class="font-semibold text-slate-800 text-sm">${data.nickname} ${isUser ? '<span class="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-md ml-1">Sen</span>' : ''}</span>
+                        </div>
+                        <span class="font-bold text-slate-900 text-sm">${data.score} Puan</span>
+                    `;
+                    list.appendChild(item);
+                });
+            } catch (e) {
+                console.error("Liderlik tablosu yüklenemedi:", e);
+                list.innerHTML = '<div class="text-center py-8 text-xs text-red-500">Veriler yüklenemedi.</div>';
+            }
+        }
+
+        let currentQuestions = [], currentIndex = 0, score = 0, timer = 30, timerInterval = null, userNickname = "", isAnswered = false;
+
+        function showView(viewId) {
+            document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+            document.getElementById(viewId).classList.add("active");
+        }
+
+        function startTimer() {
+            timer = 30;
+            document.getElementById("timer").textContent = timer.toFixed(1);
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timer -= 0.1;
+                document.getElementById("timer").textContent = Math.max(0, timer).toFixed(1);
+                if (timer <= 0) {
+                    clearInterval(timerInterval);
+                    handleAnswer(-1);
+                }
+            }, 100);
+        }
+
+        function renderQuestion() {
+            if (currentIndex >= currentQuestions.length) {
+                finishGame();
+                return;
+            }
+            isAnswered = false;
+            const q = currentQuestions[currentIndex];
+            document.getElementById("question-counter").textContent = `Soru ${currentIndex + 1}/${currentQuestions.length}`;
+            document.getElementById("question-text").textContent = q.question;
+            document.getElementById("progress-bar").style.width = `${((currentIndex + 1) / currentQuestions.length) * 100}%`;
+
+            const optionsContainer = document.getElementById("options-container");
+            optionsContainer.innerHTML = "";
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.textContent = `${String.fromCharCode(65 + idx)}) ${opt}`;
+                btn.onclick = () => handleAnswer(idx);
+                optionsContainer.appendChild(btn);
+            });
+            startTimer();
+        }
+
+        function handleAnswer(selectedIndex) {
+            if (isAnswered) return;
+            isAnswered = true;
+            clearInterval(timerInterval);
+            const q = currentQuestions[currentIndex];
+            const buttons = document.querySelectorAll(".option-btn");
+            buttons.forEach(b => b.disabled = true);
+
+            if (selectedIndex === q.correct) {
+                score += Math.round((timer / 30) * 1000);
+                buttons[selectedIndex].style.cssText = "border-color:#10B981;background:#D1FAE5;color:#065F46;";
+            } else {
+                if (selectedIndex !== -1) {
+                    buttons[selectedIndex].style.cssText = "border-color:#EF4444;background:#FEE2E2;color:#991B1B;";
+                }
+                buttons[q.correct].style.cssText = "border-color:#10B981;background:#ECFDF5;";
+            }
+
+            setTimeout(() => {
+                currentIndex++;
+                renderQuestion();
+            }, 1200);
+        }
+
+        function finishGame() {
+            clearInterval(timerInterval);
+            document.getElementById("user-score").textContent = score;
+            saveUserScore(userNickname, score);
+            showView("view-result");
+            fetchLeaderboard('today');
+        }
+
+        document.getElementById("form-nickname").onsubmit = async (e) => {
+            e.preventDefault();
+            userNickname = document.getElementById("nickname-input").value.trim();
+            if (!userNickname) return;
+
+            await authenticateUser();
+            showView("view-loading");
+
+            if (db && currentUserId) {
+                try {
+                    const userSnap = await getDoc(doc(db, getPeriodKey(), currentUserId));
+                    if (userSnap.exists()) {
+                        document.getElementById("user-score").textContent = userSnap.data().score;
+                        showView("view-result");
+                        fetchLeaderboard('today');
+                        return;
+                    }
+                } catch (e) {
+                    console.error("Katılım kontrolü yapılamadı:", e);
+                }
+            }
+
+            currentQuestions = await generateQuestionsForToday();
+            currentIndex = 0;
+            score = 0;
+            showView("view-quiz");
+            renderQuestion();
+        };
+
+        document.getElementById("header-leaderboard").onclick = () => {
+            showView("view-result");
+            document.getElementById("tab-today").click();
+        };
+
+        document.getElementById("tab-today").onclick = () => {
+            document.getElementById("tab-today").className = "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-800 shadow-sm transition-all";
+            document.getElementById("tab-all").className = "flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+            fetchLeaderboard('today');
+        };
+
+        document.getElementById("tab-all").onclick = () => {
+            document.getElementById("tab-all").className = "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-800 shadow-sm transition-all";
+            document.getElementById("tab-today").className = "flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+            fetchLeaderboard('all');
+        };
+
+        document.getElementById("btn-replay").onclick = () => showView("view-nickname");
+
+        window.onload = () => {
+            authenticateUser();
+            showView("view-nickname");
+        };
+    </script>
+</body>
+</html>
