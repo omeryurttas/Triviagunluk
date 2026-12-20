@@ -8,9 +8,9 @@ from google import genai
 from google.genai import types
 
 # 1. Firebase Bağlantısı
-firebase_key = os.environ.get("FIREBASE_KEY")
+firebase_key = os.environ.get("FIREBASE_SERVICE_ACCOUNT")
 if not firebase_key:
-    raise ValueError("FIREBASE_KEY ortam değişkeni bulunamadı!")
+    raise ValueError("FIREBASE_SERVICE_ACCOUNT ortam değişkeni bulunamadı!")
 
 cred_dict = json.loads(firebase_key)
 cred = credentials.Certificate(cred_dict)
