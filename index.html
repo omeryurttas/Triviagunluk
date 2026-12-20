@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trivia - Günlük Bilgi Yarışması</title>
+    <title>Trivia - Saatlik Bilgi Yarışması</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
@@ -102,10 +102,10 @@
                 <div class="space-y-2 text-center">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold">
                         <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
-                        <span>Günlük Bilgi Yarışması</span>
+                        <span>Saatlik Bilgi Yarışması</span>
                     </div>
-                    <h2 class="text-2xl font-bold text-slate-900">Günün Sorularına Hazır mısın?</h2>
-                    <p class="text-sm text-slate-600">Her gün yenilenen 10 soru. Hızlı cevapla, liderlik tablosunda yerini al.</p>
+                    <h2 class="text-2xl font-bold text-slate-900">Bu Saatin Sorularına Hazır mısın?</h2>
+                    <p class="text-sm text-slate-600">Her saat başı yenilenen 10 soru. Hızlı cevapla, liderlik tablosunda yerini al.</p>
                 </div>
 
                 <form id="form-nickname" class="space-y-4">
@@ -126,7 +126,7 @@
                         <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         30 Saniye Hız Bonusu
                     </span>
-                    <span>Saatlik Güncel Sorular</span>
+                    <span>Her Saat Başı Yenilenir</span>
                 </div>
             </div>
         </section>
@@ -138,7 +138,7 @@
                     <div class="absolute inset-0 rounded-full border-4 border-indigo-100 border-t-indigo-600 animate-spin"></div>
                 </div>
                 <div class="space-y-1">
-                    <h3 class="font-bold text-slate-800 text-base">Günün Soruları Hazırlanıyor</h3>
+                    <h3 class="font-bold text-slate-800 text-base">Bu Saatin Soruları Hazırlanıyor</h3>
                     <p class="text-xs text-slate-500">Sistem senkronize ediliyor...</p>
                 </div>
             </div>
@@ -188,7 +188,7 @@
 
                 <!-- Tabs -->
                 <div class="flex rounded-xl bg-slate-100 p-1">
-                    <button id="tab-today" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-800 shadow-sm transition-all">Bugünün En İyileri</button>
+                    <button id="tab-hour" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-800 shadow-sm transition-all">Bu Saatin En İyileri</button>
                     <button id="tab-all" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">Tüm Zamanlar</button>
                 </div>
 
@@ -253,10 +253,11 @@
             const yyyy = trTime.getFullYear();
             const mm = String(trTime.getMonth() + 1).padStart(2, '0');
             const dd = String(trTime.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
+            const hh = String(trTime.getHours()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}-${hh}`;
         }
 
-        async function generateQuestionsForToday() {
+        async function generateQuestionsForCurrentHour() {
             if (db) {
                 try {
                     const docRef = doc(db, "daily_questions", "current");
@@ -313,7 +314,7 @@
             }
         }
 
-        async function fetchLeaderboard(mode = 'today') {
+        async function fetchLeaderboard(mode = 'hour') {
             const list = document.getElementById("leaderboard-list");
             list.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">Yükleniyor...</div>';
             if (!db) {
@@ -321,13 +322,13 @@
                 return;
             }
             try {
-                const colName = mode === 'today' ? getPeriodKey() : "all_time";
+                const colName = mode === 'hour' ? getPeriodKey() : "all_time";
                 const q = query(collection(db, colName), orderBy("score", "desc"), limit(10));
                 const querySnapshot = await getDocs(q);
                 list.innerHTML = '';
 
                 if (querySnapshot.empty) {
-                    list.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">Henüz kayıt yok. İlk sen ol!</div>';
+                    list.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">Bu saat için henüz kayıt yok. İlk sen ol!</div>';
                     return;
                 }
 
@@ -428,7 +429,7 @@
             document.getElementById("user-score").textContent = score;
             saveUserScore(userNickname, score);
             showView("view-result");
-            fetchLeaderboard('today');
+            fetchLeaderboard('hour');
         }
 
         document.getElementById("form-nickname").onsubmit = async (e) => {
@@ -445,7 +446,7 @@
                     if (userSnap.exists()) {
                         document.getElementById("user-score").textContent = userSnap.data().score;
                         showView("view-result");
-                        fetchLeaderboard('today');
+                        fetchLeaderboard('hour');
                         return;
                     }
                 } catch (e) {
@@ -453,7 +454,7 @@
                 }
             }
 
-            currentQuestions = await generateQuestionsForToday();
+            currentQuestions = await generateQuestionsForCurrentHour();
             currentIndex = 0;
             score = 0;
             showView("view-quiz");
@@ -462,18 +463,18 @@
 
         document.getElementById("header-leaderboard").onclick = () => {
             showView("view-result");
-            document.getElementById("tab-today").click();
+            document.getElementById("tab-hour").click();
         };
 
-        document.getElementById("tab-today").onclick = () => {
-            document.getElementById("tab-today").className = "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-800 shadow-sm transition-all";
+        document.getElementById("tab-hour").onclick = () => {
+            document.getElementById("tab-hour").className = "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-800 shadow-sm transition-all";
             document.getElementById("tab-all").className = "flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all";
-            fetchLeaderboard('today');
+            fetchLeaderboard('hour');
         };
 
         document.getElementById("tab-all").onclick = () => {
             document.getElementById("tab-all").className = "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-800 shadow-sm transition-all";
-            document.getElementById("tab-today").className = "flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+            document.getElementById("tab-hour").className = "flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all";
             fetchLeaderboard('all');
         };
 
