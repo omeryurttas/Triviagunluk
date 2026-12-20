@@ -126,7 +126,7 @@
                         <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         30 Saniye Hız Bonusu
                     </span>
-                    <span>Her Gün 20:00 Yenilenir</span>
+                    <span>Anlık Güncel Sorular</span>
                 </div>
             </div>
         </section>
@@ -250,7 +250,6 @@
             const now = new Date();
             const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
             const trTime = new Date(utc + (3600000 * 3));
-            if (trTime.getHours() < 20) trTime.setDate(trTime.getDate() - 1);
             const yyyy = trTime.getFullYear();
             const mm = String(trTime.getMonth() + 1).padStart(2, '0');
             const dd = String(trTime.getDate()).padStart(2, '0');
@@ -260,12 +259,11 @@
         async function generateQuestionsForToday() {
             if (db) {
                 try {
-                    const period = getPeriodKey();
-                    const docRef = doc(db, "daily_questions", period);
+                    const docRef = doc(db, "daily_questions", "current");
                     const snap = await getDoc(docRef);
-                    if (snap.exists()) return snap.data().questions;
-
-                    await setDoc(docRef, { questions: FALLBACK_QUESTIONS, createdAt: serverTimestamp() });
+                    if (snap.exists() && snap.data().questions) {
+                        return snap.data().questions;
+                    }
                     return FALLBACK_QUESTIONS;
                 } catch (e) {
                     console.warn("Veritabanına ulaşılamadı, yerel sorular kullanılıyor.", e);
